@@ -683,7 +683,8 @@ namespace ert
 			}
 						
 		} // block_index
-				
+
+#if DEBUG_OUTPUT
 		if (params.m_debug_output)
 		{
 			printf("Total smooth blocks: %3.2f%%\n", total_smooth_blocks * 100.0f / num_blocks);
@@ -697,6 +698,7 @@ namespace ert
 			for (uint32_t i = MIN_MATCH_LEN; i <= block_size_to_optimize_in_bytes; i++)
 				printf("%u%c", second_len_hist[i], (i < block_size_to_optimize_in_bytes) ? ',' : '\n');
 		}
+#endif
 		
 		return true;
 	}

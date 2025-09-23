@@ -1,14 +1,18 @@
 // File: utils.cpp
 #include "utils.h"
+#if 0
 #include "lodepng.h"
 #include "miniz.h"
+#endif
 
+#if 0
 // DG: also support stb_image for input
 #define STBI_NO_PNG // handled by lodepng
 #define STBI_NO_HDR // I don't think we need this?
 #define STBI_NO_LINEAR // neither this (no float textures)
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
+#endif
 
 namespace utils 
 {
@@ -283,6 +287,7 @@ void image_u8_mip::generate_mipmaps(mipmap_generation_method method)
 	}
 }
 
+#if 0
 // Note: Now also loads TGA, BMP, JPEG etc (using stb_image)
 bool load_png(const char* pFilename, image_u8& img)
 {
@@ -337,6 +342,7 @@ bool save_png(const char* pFilename, const image_u8& img, bool save_alpha)
 
 	return lodepng::encode(pFilename, pixels, w, h, save_alpha ? LCT_RGBA : LCT_RGB) == 0;
 }
+#endif
 
 static float gauss(int x, int y, float sigma_sqr)
 {
@@ -725,6 +731,7 @@ vec4F compute_ssim(const image_u8& a, const image_u8& b, bool luma)
 	return compute_ssim(fta, ftb);
 }
 
+#if 0
 bool save_dds(const char* pFilename, uint32_t width, uint32_t height, uint32_t mip_levels, const void* pBlocks, uint32_t pixel_format_bpp, DXGI_FORMAT dxgi_format, bool srgb, bool force_dx10_header)
 {
 	//(void)srgb;
@@ -829,6 +836,7 @@ bool save_dds(const char* pFilename, uint32_t width, uint32_t height, uint32_t m
 
 	return true;
 }
+#endif
 
 void strip_extension(std::string& s)
 {
@@ -931,6 +939,7 @@ float compute_block_max_std_dev(const color_quad_u8* pPixels, uint32_t block_wid
 	return max_std_dev;
 }
 
+#if 0
 const uint32_t ASTC_SIG = 0x5CA1AB13;
 
 #pragma pack(push, 1)
@@ -1038,7 +1047,9 @@ bool load_astc_file(const char* pFilename, block16_vec& blocks, uint32_t& width,
 	fclose(pFile);
 	return true;
 }
+#endif
 
+#if 0
 uint32_t get_deflate_size(const void* pData, size_t data_size)
 {
 	size_t comp_size = 0;
@@ -1050,5 +1061,6 @@ uint32_t get_deflate_size(const void* pData, size_t data_size)
 
 	return (uint32_t)comp_size;
 }
+#endif
 
 } // namespace utils

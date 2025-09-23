@@ -28,7 +28,11 @@ namespace rdo_bc
 		return "?";
 	}
 
-	static std::vector<float> compute_block_mse_scales(const image_u8& source_image, uint32_t blocks_x, uint32_t blocks_y, uint32_t total_blocks, bool rdo_debug_output)
+	static std::vector<float> compute_block_mse_scales(const image_u8& source_image, uint32_t blocks_x, uint32_t blocks_y, uint32_t total_blocks
+#if DEBUG_OUTPUT
+		, bool rdo_debug_output
+#endif
+	)
 	{
 		const float ULTRASMOOTH_BLOCK_STD_DEV_THRESHOLD = 2.9f;
 		const float DARK_THRESHOLD = 13.0f;
@@ -121,10 +125,12 @@ namespace rdo_bc
 
 		image_u8 orig_ultrasmooth_blocks_vis(ultrasmooth_blocks_vis);
 
+#if DEBUG_OUTPUT
 		if (rdo_debug_output)
 		{
 			save_png("ultrasmooth_block_mask_pre_filter.png", ultrasmooth_blocks_vis, false);
 		}
+#endif
 
 		for (uint32_t by = 0; by < blocks_y; by++)
 		{
@@ -150,10 +156,12 @@ namespace rdo_bc
 
 		ultrasmooth_blocks_vis = orig_ultrasmooth_blocks_vis;
 
+#if DEBUG_OUTPUT
 		if (rdo_debug_output)
 		{
 			save_png("ultrasmooth_block_mask.png", ultrasmooth_blocks_vis, false);
 		}
+#endif
 
 		std::vector<float> block_mse_scales(total_blocks);
 
@@ -170,8 +178,10 @@ namespace rdo_bc
 			}
 		}
 
+#if DEBUG_OUTPUT
 		if (rdo_debug_output)
 			printf("Total ultrasmooth blocks: %3.2f%%\n", total_ultrasmooth_blocks * 100.0f / total_blocks);
+#endif
 
 		return block_mse_scales;
 	}
@@ -360,6 +370,7 @@ namespace rdo_bc
 		}
 #endif
 
+#if STATUS_OUTPUT
 		if (m_params.m_status_output)
 		{
 			if (m_params.m_dxgi_format == DXGI_FORMAT_BC7_UNORM)
@@ -428,6 +439,7 @@ namespace rdo_bc
 			printf("  Reduce entropy mode: %u\n", m_params.m_bc7enc_reduce_entropy);
 			printf("\n");
 		}
+#endif
 
 		return true;
 	}
@@ -482,8 +494,10 @@ namespace rdo_bc
 			clock_t start = clock();
 			m_source_image_mips.generate_mipmaps(m_params.m_mipmap_method);
 			clock_t end = clock();
+#if STATUS_OUTPUT
 			if(m_params.m_status_output)
 				printf("Generating mipmaps took: %f s\n", (double)(end - start) / CLOCKS_PER_SEC);
+#endif
 
 			// All mip levels fit in 2*x * 2*y blocks
 			m_total_blocks_x = m_blocks_x + m_blocks_x;
@@ -540,15 +554,19 @@ namespace rdo_bc
 #if SUPPORT_BC7E
 		if ((m_params.m_dxgi_format == DXGI_FORMAT_BC7_UNORM) && (m_params.m_use_bc7e))
 		{
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 				printf("Using bc7e: ");
+#endif
 
 			// FIXME: Maybe some other way to figure out what block we are in..
 			int32_t image_start_block_offset = 0;
 			for (uint32_t ix = 0; ix < static_cast<uint32_t>(m_source_image_mips.get_number_of_levels()); ix++)
 			{
+#if STATUS_OUTPUT
 				if(m_params.m_status_output)
 					printf("Encoding mip: %i\n", ix);
+#endif
 
 				// FIXME: Avoid copy?
 				image_u8& mip_image = *m_source_image_mips.get_level(ix);
@@ -586,11 +604,13 @@ namespace rdo_bc
 						ispc::bc7e_compress_blocks(num_blocks_to_process, reinterpret_cast<uint64_t*>(pBlock), reinterpret_cast<const uint32_t*>(pixels), &m_bc7e_pack_params);
 					}
 
+#if STATUS_OUTPUT
 					if (m_params.m_status_output)
 					{
 						if ((by & 63) == 0)
 							printf(".");
 					}
+#endif
 				}
 
 				image_start_block_offset += blocks_x * blocks_y;
@@ -620,7 +640,9 @@ namespace rdo_bc
 			int32_t image_start_block_offset = 0;
 			for (uint32_t ix = 0; ix < static_cast<uint32_t>(m_source_image_mips.get_number_of_levels()); ix++)
 			{
+#if STATUS_OUTPUT
 				printf("Encoding mip: %i\n", ix);
+#endif
 				// FIXME: Avoid copy?
 				image_u8& mip_image = *m_source_image_mips.get_level(ix);
 
@@ -710,11 +732,13 @@ namespace rdo_bc
 						}
 					}
 
+#if STATUS_OUTPUT
 					if (m_params.m_status_output)
 					{
 						if ((by & 127) == 0)
 							printf(".");
 					}
+#endif
 				}
 
 				image_start_block_offset += blocks_x * blocks_y;
@@ -723,6 +747,7 @@ namespace rdo_bc
 
 		clock_t end_t = clock();
 
+#if STATUS_OUTPUT
 		if (m_params.m_status_output)
 		{
 			printf("\nTotal encoding time: %f secs\n", (double)(end_t - start_t) / CLOCKS_PER_SEC);
@@ -734,6 +759,7 @@ namespace rdo_bc
 					printf("%u: %u\n", i, bc7_mode_hist[i]);
 			}
 		}
+#endif
 
 		return true;
 	}
@@ -750,8 +776,10 @@ namespace rdo_bc
 		const uint32_t MIN_RDO_MULTITHREADING_BLOCKS = 4096;
 		const int rdo_total_threads = (m_params.m_rdo_multithreading && (m_params.m_rdo_max_threads > 1) && (m_total_blocks >= MIN_RDO_MULTITHREADING_BLOCKS)) ? m_params.m_rdo_max_threads : 1;
 
+#if STATUS_OUTPUT
 		if (m_params.m_status_output)
 			printf("rdo_total_threads: %u\n", rdo_total_threads);
+#endif
 
 		int blocks_remaining = m_total_blocks, cur_block_index = 0;
 		std::vector<int> blocks_to_do(rdo_total_threads), first_block_index(rdo_total_threads);
@@ -774,12 +802,18 @@ namespace rdo_bc
 		ert_p.m_lookback_window_size = m_params.m_lookback_window_size;
 		ert_p.m_smooth_block_max_mse_scale = m_params.m_rdo_smooth_block_error_scale;
 		ert_p.m_max_smooth_block_std_dev = m_params.m_rdo_max_smooth_block_std_dev;
+#if DEBUG_OUTPUT
 		ert_p.m_debug_output = m_params.m_rdo_debug_output;
+#endif
 		ert_p.m_try_two_matches = m_params.m_rdo_try_2_matches;
 		ert_p.m_allow_relative_movement = m_params.m_rdo_allow_relative_movement;
 		ert_p.m_skip_zero_mse_blocks = false;
 		
-		std::vector<float> block_rgb_mse_scales(compute_block_mse_scales(m_source_image, m_blocks_x, m_blocks_y, m_total_blocks, m_params.m_rdo_debug_output));
+		std::vector<float> block_rgb_mse_scales(compute_block_mse_scales(m_source_image, m_blocks_x, m_blocks_y, m_total_blocks
+#if DEBUG_OUTPUT
+			, m_params.m_rdo_debug_output
+#endif
+		));
 
 		std::vector<rgbcx::color32> block_pixels(m_total_blocks * 16);
 
@@ -805,8 +839,10 @@ namespace rdo_bc
 				// No single smooth block scale setting can work for all textures (unless it's ridiuclously large, killing efficiency).
 				ert_p.m_smooth_block_max_mse_scale = lerp(15.0f, 50.0f, std::min(1.0f, ert_p.m_lambda / 4.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f (use -zb# to override)\n", ert_p.m_smooth_block_max_mse_scale);
+#endif
 			}
 
 			for (uint32_t by = 0; by < m_blocks_y; by++)
@@ -817,12 +853,14 @@ namespace rdo_bc
 						s = std::max(ert_p.m_smooth_block_max_mse_scale, s * std::min(ert_p.m_lambda, 3.0f));
 				}
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("\nERT parameters:\n");
 				ert_p.print();
 				printf("\n");
 			}
+#endif
 
 			uint32_t total_modified = 0;
 
@@ -856,6 +894,7 @@ namespace rdo_bc
 
 			clock_t rdo_end_t = clock();
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("Total RDO time: %f secs\n", (double)(rdo_end_t - rdo_start_t) / CLOCKS_PER_SEC);
@@ -890,6 +929,7 @@ namespace rdo_bc
 				for (uint32_t i = 0; i < 8; i++)
 					printf("%u: %u\n", i, bc7_mode_hist[i]);
 			}
+#endif
 		}
 		else if (m_params.m_dxgi_format == DXGI_FORMAT_BC5_UNORM)
 		{
@@ -929,16 +969,20 @@ namespace rdo_bc
 				// No single smooth block scale setting can work for all textures (unless it's ridiuclously large, killing efficiency).
 				ert_p.m_smooth_block_max_mse_scale = lerp(10.0f, 30.0f, std::min(1.0f, ert_p.m_lambda / 4.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f (use -zb# to override)\n", ert_p.m_smooth_block_max_mse_scale);
+#endif
 			}
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("\nERT parameters:\n");
 				ert_p.print();
 				printf("\n");
 			}
+#endif
 
 			uint32_t total_modified_r = 0, total_modified_g = 0;
 
@@ -973,6 +1017,7 @@ namespace rdo_bc
 
 			clock_t rdo_end_t = clock();
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("Total RDO time: %f secs\n", (double)(rdo_end_t - rdo_start_t) / CLOCKS_PER_SEC);
@@ -980,6 +1025,7 @@ namespace rdo_bc
 				printf("Total blocks modified R: %u %3.2f%%\n", total_modified_r, total_modified_r * 100.0f / m_total_blocks);
 				printf("Total blocks modified G: %u %3.2f%%\n", total_modified_g, total_modified_g * 100.0f / m_total_blocks);
 			}
+#endif
 		}
 		else if (m_params.m_dxgi_format == DXGI_FORMAT_BC4_UNORM)
 		{
@@ -997,16 +1043,20 @@ namespace rdo_bc
 				// No single smooth block scale setting can work for all textures (unless it's ridiuclously large, killing efficiency).
 				ert_p.m_smooth_block_max_mse_scale = lerp(10.0f, 30.0f, std::min(1.0f, ert_p.m_lambda / 4.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f (use -zb# to override)\n", ert_p.m_smooth_block_max_mse_scale);
+#endif
 			}
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("\nERT parameters:\n");
 				ert_p.print();
 				printf("\n");
 			}
+#endif
 
 			uint32_t total_modified = 0;
 
@@ -1035,12 +1085,14 @@ namespace rdo_bc
 
 			clock_t rdo_end_t = clock();
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("Total RDO time: %f secs\n", (double)(rdo_end_t - rdo_start_t) / CLOCKS_PER_SEC);
 
 				printf("Total blocks modified: %u %3.2f%%\n", total_modified, total_modified * 100.0f / m_total_blocks);
 			}
+#endif
 		}
 		else if (m_params.m_dxgi_format == DXGI_FORMAT_BC1_UNORM)
 		{
@@ -1054,8 +1106,10 @@ namespace rdo_bc
 				// This is just a hack - no single setting can work for all textures.
 				ert_p.m_smooth_block_max_mse_scale = lerp(15.0f, 50.0f, std::min(1.0f, ert_p.m_lambda / 8.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f (use -zb# to override)\n", ert_p.m_smooth_block_max_mse_scale);
+#endif
 			}
 
 			for (uint32_t by = 0; by < m_blocks_y; by++)
@@ -1066,9 +1120,11 @@ namespace rdo_bc
 						s = std::max(ert_p.m_smooth_block_max_mse_scale, s * std::min(ert_p.m_lambda, 3.0f));
 				}
 
+#if STATUS_OUTPUT
 			printf("\nERT parameters:\n");
 			ert_p.print();
 			printf("\n");
+#endif
 
 			uint32_t total_modified = 0;
 
@@ -1102,6 +1158,7 @@ namespace rdo_bc
 
 			clock_t rdo_end_t = clock();
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("Total RDO time: %f secs\n", (double)(rdo_end_t - rdo_start_t) / CLOCKS_PER_SEC);
@@ -1109,6 +1166,7 @@ namespace rdo_bc
 				printf("Total blocks modified: %u %3.2f%%\n",
 					total_modified, total_modified * 100.0f / m_total_blocks);
 			}
+#endif
 		}
 		else if (m_params.m_dxgi_format == DXGI_FORMAT_BC3_UNORM)
 		{
@@ -1143,13 +1201,17 @@ namespace rdo_bc
 				// This is just a hack - no single setting can work for all textures.
 				ert_p.m_smooth_block_max_mse_scale = lerp(15.0f, 50.0f, std::min(1.0f, ert_p.m_lambda / 8.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f (use -zb# to override) for RGB\n", ert_p.m_smooth_block_max_mse_scale);
+#endif
 
 				ert_alpha_p.m_smooth_block_max_mse_scale = lerp(10.0f, 30.0f, std::min(1.0f, ert_alpha_p.m_lambda / 4.0f));
 
+#if STATUS_OUTPUT
 				if (m_params.m_status_output)
 					printf("Using an automatically computed smooth block error scale of %f for Alpha\n", ert_alpha_p.m_smooth_block_max_mse_scale);
+#endif
 			}
 
 			for (uint32_t by = 0; by < m_blocks_y; by++)
@@ -1160,6 +1222,7 @@ namespace rdo_bc
 						s = std::max(ert_p.m_smooth_block_max_mse_scale, s * std::min(ert_p.m_lambda, 3.0f));
 				}
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("\nERT RGB parameters:\n");
@@ -1169,6 +1232,7 @@ namespace rdo_bc
 				ert_alpha_p.print();
 				printf("\n");
 			}
+#endif
 
 			uint32_t total_modified_rgb = 0, total_modified_alpha = 0;
 
@@ -1211,6 +1275,7 @@ namespace rdo_bc
 
 			clock_t rdo_end_t = clock();
 
+#if STATUS_OUTPUT
 			if (m_params.m_status_output)
 			{
 				printf("Total RDO time: %f secs\n", (double)(rdo_end_t - rdo_start_t) / CLOCKS_PER_SEC);
@@ -1218,6 +1283,7 @@ namespace rdo_bc
 				printf("Total RGB blocks modified: %u %3.2f%%\n", total_modified_rgb, total_modified_rgb * 100.0f / m_total_blocks);
 				printf("Total Alpha blocks modified: %u %3.2f%%\n", total_modified_alpha, total_modified_alpha * 100.0f / m_total_blocks);
 			}
+#endif
 		}
 
 		return true;
@@ -1291,7 +1357,9 @@ namespace rdo_bc
 				{
 					if (!bc7decomp::unpack_bc7((const uint8_t*)pBlock, (bc7decomp::color_rgba*)unpacked_pixels))
 					{
+#if STATUS_OUTPUT
 						fprintf(stderr, "bc7decomp::unpack_bc7() failed!\n");
+#endif
 						unpack_failed = true;
 					}
 
@@ -1299,13 +1367,17 @@ namespace rdo_bc
 					color_quad_u8 unpacked_pixels_ref[16];
 					if (!bc7decomp_ref::unpack_bc7((const uint8_t*)pBlock, (bc7decomp::color_rgba*)unpacked_pixels_ref))
 					{
+#if STATUS_OUTPUT
 						fprintf(stderr, "bc7decomp::unpack_bc7_ref() failed!\n");
+#endif
 						unpack_failed = true;
 					}
 
 					if (memcmp(unpacked_pixels, unpacked_pixels_ref, sizeof(unpacked_pixels)) != 0)
 					{
+#if STATUS_OUTPUT
 						fprintf(stderr, "BC7 unpack verification failed!\n");
+#endif
 						unpack_failed = true;
 					}
 
@@ -1323,6 +1395,7 @@ namespace rdo_bc
 		if (unpack_failed)
 			return false;
 
+#if STATUS_OUTPUT
 		// Sanity check the BC1/BC3 output
 		if (m_params.m_dxgi_format == DXGI_FORMAT_BC3_UNORM)
 		{
@@ -1337,12 +1410,15 @@ namespace rdo_bc
 			if ((used_bc1_transparent_texels_for_black) && (!used_bc1_transparent_texels_for_black))
 				fprintf(stderr, "WARNING: BC1 output used the transparent selector for black, when this was disabled!\n");
 		}
+#endif
 
+#if STATUS_OUTPUT
 		if (m_params.m_status_output)
 		{
 			if ((m_params.m_dxgi_format == DXGI_FORMAT_BC1_UNORM) || (m_params.m_dxgi_format == DXGI_FORMAT_BC3_UNORM))
 				printf("Output used 3-color mode: %u, output used transparent texels for black: %u\n", bc1_punchthrough_flag, used_bc1_transparent_texels_for_black);
 		}
+#endif
 
 		return true;
 	}

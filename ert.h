@@ -35,7 +35,9 @@ namespace ert
 		bool m_try_two_matches;
 		bool m_allow_relative_movement;
 		bool m_skip_zero_mse_blocks;
+#if DEBUG_OUTPUT
 		bool m_debug_output;
+#endif
 
 		reduce_entropy_params() { clear(); }
 
@@ -53,9 +55,12 @@ namespace ert
 			m_try_two_matches = false;
 			m_allow_relative_movement = false;
 			m_skip_zero_mse_blocks = false;
+#if DEBUG_OUTPUT
 			m_debug_output = false;
+#endif
 		}
 
+#if DEBUG_OUTPUT
 		void print()
 		{
 			printf("lambda: %f\n", m_lambda);
@@ -68,6 +73,7 @@ namespace ert
 			printf("Allow relative movement: %u\n", m_allow_relative_movement);
 			printf("Skip zero MSE blocks: %u\n", m_skip_zero_mse_blocks);
 		}
+#endif
 	};
 
 	typedef bool (*pUnpack_block_func)(const void* pBlock, color_rgba* pPixels, uint32_t block_index, void* pUser_data);

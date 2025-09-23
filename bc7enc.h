@@ -56,6 +56,7 @@ struct bc7enc_compress_block_params
 		memset(this, 0, sizeof(*this));
 	}
 
+#if DEBUG_OUTPUT
 	void print()
 	{
 		printf("Mode mask: 0x%X\n", m_mode_mask);
@@ -72,6 +73,7 @@ struct bc7enc_compress_block_params
 		printf("Mode error weights: %f %f %f %f\n", m_mode1_error_weight, m_mode5_error_weight, m_mode6_error_weight, m_mode7_error_weight);
 		printf("Low frequency partition weight: %f\n", m_low_frequency_partition_weight);
 	}
+#endif
 };
 
 inline void bc7enc_compress_block_params_init_linear_weights(bc7enc_compress_block_params *p)

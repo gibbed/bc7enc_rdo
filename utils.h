@@ -17,7 +17,9 @@
 #include <random>
 #include <utility>
 #include <limits.h>
+#if 0
 #include "dds_defs.h"
+#endif
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -2124,10 +2126,12 @@ private:
 	std::vector<image_u8> m_levels;
 };
 
+#if 0
 // Note: Now also loads TGA, BMP, JPEG etc (using stb_image)
 bool load_png(const char* pFilename, image_u8& img);
 
 bool save_png(const char* pFilename, const image_u8& img, bool save_alpha);
+#endif
 
 class image_metrics
 {
@@ -2457,7 +2461,9 @@ struct block16
 
 typedef std::vector<block16> block16_vec;
 
+#if 0
 bool save_dds(const char* pFilename, uint32_t width, uint32_t height, uint32_t mip_levels, const void* pBlocks, uint32_t pixel_format_bpp, DXGI_FORMAT dxgi_format, bool srgb, bool force_dx10_header);
+#endif
 
 void strip_extension(std::string& s);
 void strip_path(std::string& s);
@@ -2566,8 +2572,10 @@ public:
 	float gaussian(float mean, float stddev) { std::normal_distribution<float> d(mean, stddev); return d(m_mt); }
 };
 
+#if 0
 bool save_astc_file(const char* pFilename, block16_vec& blocks, uint32_t width, uint32_t height, uint32_t block_width, uint32_t block_height);
 bool load_astc_file(const char* pFilename, block16_vec& blocks, uint32_t& width, uint32_t& height, uint32_t& block_width, uint32_t& block_height);
+#endif
 
 class value_stats
 {
@@ -2692,7 +2700,9 @@ private:
 	mutable std::vector<double> m_vals;
 };
 
+#if 0
 uint32_t get_deflate_size(const void* pData, size_t data_size);
+#endif
 
 } // namespace utils
 

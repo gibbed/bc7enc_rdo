@@ -53,7 +53,9 @@ namespace rdo_bc
 			m_dxgi_format = DXGI_FORMAT_BC7_UNORM;
 
 			m_rdo_lambda = 0.0f;
+#if DEBUG_OUTPUT
 			m_rdo_debug_output = false;
+#endif
 			m_rdo_smooth_block_error_scale = 15.0f;
 			m_custom_rdo_smooth_block_error_scale = false;
 			m_lookback_window_size = 128;
@@ -83,8 +85,10 @@ namespace rdo_bc
 			// https://richg42.blogspot.com/2021/02/average-rate-distortion-curves-for.html
 			m_use_bc7e = true;
 #endif
-						
+
+#if STATUS_OUTPUT
 			m_status_output = false;
+#endif
 			
 			m_rdo_max_threads = 128;
 		}
@@ -110,7 +114,9 @@ namespace rdo_bc
 		DXGI_FORMAT m_dxgi_format;
 
 		float m_rdo_lambda;
+#if DEBUG_OUTPUT
 		bool m_rdo_debug_output;
+#endif
 		float m_rdo_smooth_block_error_scale;
 		bool m_custom_rdo_smooth_block_error_scale;
 		uint32_t m_lookback_window_size;
@@ -134,7 +140,9 @@ namespace rdo_bc
 		bool m_bc7enc_reduce_entropy;
 
 		bool m_use_bc7e;
+#if STATUS_OUTPUT
 		bool m_status_output;
+#endif
 		
 		uint32_t m_rdo_max_threads;
 	};
