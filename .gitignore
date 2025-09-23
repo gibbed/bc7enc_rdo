@@ -1,0 +1,10 @@
+bc7e_ispc.h
+bc7e_ispc_avx.h
+bc7e_ispc_avx2.h
+bc7e_ispc_sse2.h
+bc7e_ispc_sse4.h
+bc7e.obj
+bc7e_avx.obj
+bc7e_avx2.obj
+bc7e_sse2.obj
+bc7e_sse4.obj
