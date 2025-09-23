@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="source">
+      <UniqueIdentifier>{5bc8c8db-c8f8-482e-8c25-007d797344c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ispc">
+      <UniqueIdentifier>{5b80eb3f-c7d0-4f9f-85b3-d877ef62a0ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ispc\objects">
+      <UniqueIdentifier>{881e0f9f-2204-48b2-b520-28f545858898}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\bc7decomp.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7enc.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ert.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\rdo_bc_encoder.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\rgbcx.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\rgbcx_table4.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\rgbcx_table4_small.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utils.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7e_ispc.h">
+      <Filter>ispc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7e_ispc_avx.h">
+      <Filter>ispc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7e_ispc_avx2.h">
+      <Filter>ispc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7e_ispc_sse2.h">
+      <Filter>ispc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\bc7e_ispc_sse4.h">
+      <Filter>ispc</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\bc7decomp.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\bc7decomp_ref.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\bc7enc.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ert.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\rdo_bc_encoder.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\rgbcx.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utils.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="exports.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="..\bc7e.obj">
+      <Filter>ispc\objects</Filter>
+    </Object>
+    <Object Include="..\bc7e_avx.obj">
+      <Filter>ispc\objects</Filter>
+    </Object>
+    <Object Include="..\bc7e_avx2.obj">
+      <Filter>ispc\objects</Filter>
+    </Object>
+    <Object Include="..\bc7e_sse2.obj">
+      <Filter>ispc\objects</Filter>
+    </Object>
+    <Object Include="..\bc7e_sse4.obj">
+      <Filter>ispc\objects</Filter>
+    </Object>
+  </ItemGroup>
+</Project>
